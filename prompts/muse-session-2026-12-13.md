@@ -94,3 +94,40 @@ based on the assessment PDF Himanshu received from Incubyte
 - Tests: 37 passed, 0 failed. Frontend production build succeeds.
 - Smoke test: seeded events listed, demo login OK, booked 2 tickets
   (total Rs.998, seats 120 to 118), search and my-bookings correct.
+
+---
+
+## Follow-up session — deployment and redesign (13 Dec 2026, evening)
+
+**Himanshu:** Are we also deploying to show or paste deno link
+**Muse:** Proposed deploying; Render was declined by Himanshu, Koyeb
+sign-in looped, Hugging Face Docker Spaces required paid PRO, so the app
+was deployed to Vercel (serverless FastAPI + static React):
+https://incubyte-event-ticket-booking-two.vercel.app/
+
+**Himanshu:** While making project with you I experience a lack of frontend
+design in projects which you help. I would suggest you to use stitch a tool
+by Google. Build an frontend design from there then build along with the
+frontend produce by it
+**Muse:** Generated a first Stitch design and rebuilt the frontend.
+
+**Himanshu:** Always after making design check if it should not look like
+ai slop
+**Himanshu:** It still looks ai slop. Use premium gradient professional
+colors and styles typographic etc. If you can't make something good
+professional - no ai slop. Go to websites like awwwards in which there are
+good reference website after analysis them then you can prompt stitch
+**Muse:** Analysed Awwwards-winning editorial sites (typography does the
+work, monochrome + one accent, hairline index rows), briefed Google Stitch
+with strict anti-slop art direction (warm near-black, ivory, Fraunces
+serif, ivory-to-gold gradient only on headline italic words, one burnt
+amber accent), rebuilt the frontend from that design, ran the anti-slop
+check, pushed, and verified the live Vercel deployment.
+
+**Himanshu (voice note):** this instruction of making designs is not
+limited to just websites or for this project... in future whenever we are
+going to make project together for frontend we will always be using stitch
+and there are multiple references sites to get inspired from... getting
+good inspiration is most important thing and after that we could just
+explain it to stitch to make something similar to it... in future work also
+we'll be using the same techniques

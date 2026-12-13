@@ -173,12 +173,13 @@ book 2 tickets → seats decreased 120 → 118 → booking listed under
 
 ## Screenshots
 
-Screenshots of the dashboard, login, admin panel and My Bookings page belong
-in the [`screenshots/`](screenshots/) folder. They could not be captured in
-the headless build environment used for this submission (the sandboxed
-browser cannot reach the local dev servers), so please run the app locally
-(setup above) to see the UI, or check the folder for captures added before
-submission.
+Events index (live deployment):
+
+![Events index](screenshots/events-dashboard.png)
+
+More captures are in the [`screenshots/`](screenshots/) folder. The live demo
+above shows the current UI end to end (login, dashboard, My Bookings and the
+admin box office with the demo accounts).
 
 ## My AI Usage
 
@@ -199,6 +200,12 @@ the agent writes the code, and I review and own every line before it ships.
   as the commit history shows.
 - **Debugging** — environment issues (proxy variables breaking local curl,
   headless-browser limits for screenshots) were diagnosed with AI help.
+- **Design** — the first frontend looked like a generic SaaS dashboard, so I
+  studied Awwwards-winning editorial sites (typography-led hierarchy,
+  monochrome canvas with one rationed accent, hairline index rows), briefed
+  Google Stitch with that art direction, rebuilt the frontend from the
+  Stitch design, and ran an explicit anti-AI-slop check (no purple
+  gradients, glow, pill chips or card grids) before shipping.
 - **Documentation** — this README was drafted by AI from the finished code
   and test output, then checked by me for accuracy.
 
