@@ -88,3 +88,79 @@ def my_bookings(
         .order_by(models.Booking.booked_at.desc())
         .all()
     )
+
+
+def get_event_or_404(db: Session, event_id: int) -> models.Event:
+    event = db.get(models.Event, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return event
+
+
+def ensure_unique_code(db: Session, code: str, exclude_id: int | None = None):
+    query = db.query(models.Event).filter(models.Event.code == code)
+    if exclude_id is not None:
+        query = query.filter(models.Event.id != exclude_id)
+    if query.first() is not None:
+        raise HTTPException(
+            status_code=400, detail=f"Event code '{code}' already exists"
+        )
+
+
+@app.post("/api/events", response_model=schemas.EventOut, status_code=201)
+def create_event(
+    payload: schemas.EventCreate,
+    admin: models.User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    ensure_unique_code(db, payload.code)
+    data = payload.model_dump()
+    if data["starts_at"].tzinfo is not None:
+        data["starts_at"] = data["starts_at"].astimezone(timezone.utc).replace(tzinfo=None)
+    event = models.Event(**data)
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@app.get("/api/events", response_model=list[schemas.EventOut])
+def list_upcoming_events(db: Session = Depends(get_db)):
+    return (
+        db.query(models.Event)
+        .filter(models.Event.starts_at > utcnow())
+        .order_by(models.Event.starts_at.asc())
+        .all()
+    )
+
+
+@app.put("/api/events/{event_id}", response_model=schemas.EventOut)
+def update_event(
+    event_id: int,
+    payload: schemas.EventUpdate,
+    admin: models.User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    event = get_event_or_404(db, event_id)
+    updates = payload.model_dump(exclude_unset=True)
+    if "code" in updates and updates["code"] != event.code:
+        ensure_unique_code(db, updates["code"], exclude_id=event.id)
+    if updates.get("starts_at") is not None and updates["starts_at"].tzinfo is not None:
+        updates["starts_at"] = updates["starts_at"].astimezone(timezone.utc).replace(tzinfo=None)
+    for field, value in updates.items():
+        setattr(event, field, value)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@app.delete("/api/events/{event_id}")
+def delete_event(
+    event_id: int,
+    admin: models.User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    event = get_event_or_404(db, event_id)
+    db.delete(event)
+    db.commit()
+    return {"detail": "Event deleted"}
