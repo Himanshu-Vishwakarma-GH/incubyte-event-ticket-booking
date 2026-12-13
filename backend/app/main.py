@@ -228,3 +228,41 @@ def book_tickets(
     db.commit()
     db.refresh(booking)
     return booking
+
+
+@app.post("/api/bookings/{booking_id}/cancel", response_model=schemas.BookingOut)
+def cancel_booking(
+    booking_id: int,
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    booking = db.get(models.Booking, booking_id)
+    if booking is None:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    if booking.user_id != user.id:
+        raise HTTPException(status_code=403, detail="Only the booking owner can cancel")
+    if booking.status == "cancelled":
+        raise HTTPException(status_code=400, detail="Booking is already cancelled")
+    event = db.get(models.Event, booking.event_id)
+    if event is not None and event.starts_at <= utcnow():
+        raise HTTPException(status_code=400, detail="Cannot cancel after the event has started")
+    booking.status = "cancelled"
+    if event is not None:
+        event.seats_available += booking.tickets
+    db.commit()
+    db.refresh(booking)
+    return booking
+
+
+@app.post("/api/events/{event_id}/add-seats", response_model=schemas.EventOut)
+def add_seats(
+    event_id: int,
+    payload: schemas.AddSeatsRequest,
+    admin: models.User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    event = get_event_or_404(db, event_id)
+    event.seats_available += payload.seats
+    db.commit()
+    db.refresh(event)
+    return event
