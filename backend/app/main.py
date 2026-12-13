@@ -282,3 +282,15 @@ def seed_on_startup():
         seed(db)
     finally:
         db.close()
+
+
+# Serve the built React frontend (single-service deployment). In local dev
+# the frontend runs separately on Vite, so this only activates when a
+# production build exists at frontend/dist.
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+
+_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if _dist.is_dir():
+    app.mount("/", StaticFiles(directory=_dist, html=True), name="frontend")
