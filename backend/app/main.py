@@ -266,3 +266,17 @@ def add_seats(
     db.commit()
     db.refresh(event)
     return event
+
+
+@app.on_event("startup")
+def seed_on_startup():
+    if os.environ.get("SEED_ON_STARTUP", "1") == "0":
+        return
+    from .database import SessionLocal
+    from .seed import seed
+
+    db = SessionLocal()
+    try:
+        seed(db)
+    finally:
+        db.close()
