@@ -197,3 +197,34 @@ def search_events(
     if max_price is not None:
         query = query.filter(models.Event.price <= max_price)
     return query.order_by(models.Event.starts_at.asc()).all()
+
+
+@app.post("/api/events/{event_id}/book", response_model=schemas.BookingOut, status_code=201)
+def book_tickets(
+    event_id: int,
+    payload: schemas.BookRequest,
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    event = get_event_or_404(db, event_id)
+    if payload.tickets < 1:
+        raise HTTPException(status_code=400, detail="Tickets must be at least 1")
+    if event.starts_at <= utcnow():
+        raise HTTPException(status_code=400, detail="Cannot book an event that has already started")
+    if payload.tickets > event.seats_available:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Only {event.seats_available} seat(s) available",
+        )
+    event.seats_available -= payload.tickets
+    booking = models.Booking(
+        user_id=user.id,
+        event_id=event.id,
+        tickets=payload.tickets,
+        total_price=round(event.price * payload.tickets, 2),
+        status="confirmed",
+    )
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+    return booking
