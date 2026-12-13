@@ -7,41 +7,20 @@
 }
 
 body {
-  @apply bg-[#131317] font-sans text-[#e4e1e7] antialiased;
+  @apply bg-canvas font-sans text-ivory antialiased;
 }
 
-.material-symbols-outlined {
-  font-family: "Material Symbols Outlined";
-  font-weight: normal;
-  font-style: normal;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
-  user-select: none;
+::selection {
+  background: #e4572e;
+  color: #0a0908;
 }
 
-.btn-gradient {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-}
-
-.btn-gradient:hover:not(:disabled) {
-  filter: brightness(1.12);
-}
-
-.card-hover {
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-4px);
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 16px 40px rgba(79, 70, 229, 0.15);
+/* The one gradient in the system: ivory to old gold, headline italic only. */
+.gold-text {
+  background: linear-gradient(100deg, #f5efe2 0%, #e6d5a8 45%, #c9a227 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
@@ -52,4 +31,9 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+select option {
+  background: #12100e;
+  color: #f2ede4;
 }
