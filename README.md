@@ -11,6 +11,14 @@ before its `feat: … (green)` implementation.
 - **Tests:** 37 pytest backend tests covering auth, admin guards, CRUD,
   unique event codes, search filters, booking rules and cancellation rules.
 
+## Live demo
+
+**https://incubyte-event-ticket-booking-two.vercel.app/** — deployed on
+Vercel (React frontend as static build, FastAPI as a serverless function).
+Demo accounts are listed below. Note: the serverless demo uses a temporary
+SQLite database that re-seeds on cold start, so bookings made on the live
+demo may reset; run locally (below) for a persistent database file.
+
 ## Features
 
 - Register / login with JWT; users carry an `is_admin` flag.
