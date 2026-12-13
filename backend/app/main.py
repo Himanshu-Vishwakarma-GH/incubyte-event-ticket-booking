@@ -26,6 +26,13 @@ def utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def to_naive_utc(value):
+    """Store all datetimes as naive UTC, whatever offset the client sent."""
+    if value is not None and value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
 def get_current_user(
     authorization: str = Header(default=""), db: Session = Depends(get_db)
 ) -> models.User:
@@ -115,8 +122,7 @@ def create_event(
 ):
     ensure_unique_code(db, payload.code)
     data = payload.model_dump()
-    if data["starts_at"].tzinfo is not None:
-        data["starts_at"] = data["starts_at"].astimezone(timezone.utc).replace(tzinfo=None)
+    data["starts_at"] = to_naive_utc(data["starts_at"])
     event = models.Event(**data)
     db.add(event)
     db.commit()
@@ -145,8 +151,8 @@ def update_event(
     updates = payload.model_dump(exclude_unset=True)
     if "code" in updates and updates["code"] != event.code:
         ensure_unique_code(db, updates["code"], exclude_id=event.id)
-    if updates.get("starts_at") is not None and updates["starts_at"].tzinfo is not None:
-        updates["starts_at"] = updates["starts_at"].astimezone(timezone.utc).replace(tzinfo=None)
+    if updates.get("starts_at") is not None:
+        updates["starts_at"] = to_naive_utc(updates["starts_at"])
     for field, value in updates.items():
         setattr(event, field, value)
     db.commit()
@@ -185,13 +191,9 @@ def search_events(
     if category:
         query = query.filter(models.Event.category.ilike(f"%{category}%"))
     if date_from is not None:
-        if date_from.tzinfo is not None:
-            date_from = date_from.astimezone(timezone.utc).replace(tzinfo=None)
-        query = query.filter(models.Event.starts_at >= date_from)
+        query = query.filter(models.Event.starts_at >= to_naive_utc(date_from))
     if date_to is not None:
-        if date_to.tzinfo is not None:
-            date_to = date_to.astimezone(timezone.utc).replace(tzinfo=None)
-        query = query.filter(models.Event.starts_at <= date_to)
+        query = query.filter(models.Event.starts_at <= to_naive_utc(date_to))
     if min_price is not None:
         query = query.filter(models.Event.price >= min_price)
     if max_price is not None:
