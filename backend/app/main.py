@@ -164,3 +164,36 @@ def delete_event(
     db.delete(event)
     db.commit()
     return {"detail": "Event deleted"}
+
+
+@app.get("/api/events/search", response_model=list[schemas.EventOut])
+def search_events(
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    db: Session = Depends(get_db),
+):
+    query = db.query(models.Event).filter(models.Event.starts_at > utcnow())
+    if name:
+        query = query.filter(models.Event.name.ilike(f"%{name}%"))
+    if venue:
+        query = query.filter(models.Event.venue.ilike(f"%{venue}%"))
+    if category:
+        query = query.filter(models.Event.category.ilike(f"%{category}%"))
+    if date_from is not None:
+        if date_from.tzinfo is not None:
+            date_from = date_from.astimezone(timezone.utc).replace(tzinfo=None)
+        query = query.filter(models.Event.starts_at >= date_from)
+    if date_to is not None:
+        if date_to.tzinfo is not None:
+            date_to = date_to.astimezone(timezone.utc).replace(tzinfo=None)
+        query = query.filter(models.Event.starts_at <= date_to)
+    if min_price is not None:
+        query = query.filter(models.Event.price >= min_price)
+    if max_price is not None:
+        query = query.filter(models.Event.price <= max_price)
+    return query.order_by(models.Event.starts_at.asc()).all()
